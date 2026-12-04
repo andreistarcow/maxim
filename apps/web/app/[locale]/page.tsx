@@ -41,9 +41,7 @@ export default async function Home() {
               <span>{t("pixelArt")}</span>
               <span>{t("digitalDesign")}</span>
             </div>
-            {profile.email && (
-              <a className="text-link" href={`mailto:${profile.email}`}>{t("getInTouch")}</a>
-            )}
+            <a className="text-link" href="#contact">{t("getInTouch")}</a>
           </div>
         </section>
       </main>

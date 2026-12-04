@@ -10,11 +10,8 @@
   "work": "Work",
   "about": "About",
   "contact": "Let’s talk",
-  "contactHeading": "Let’s make",
-  "contactHeadingEnd": "something.",
-  "contactIntro": "Good work starts with a conversation.",
-  "contactAction": "Let’s make it happen",
-  "contactPending": "Contact details coming soon.",
+  "contactHeading": "Let’s talk",
+  "contactHeadingEnd": "projects.",
   "studioLogin": "Studio login",
   "backToTop": "Back to top ↑",
   "identityLine": "Identity. Dimension. Digital.",
@@ -173,5 +170,10 @@
   "apiConflict": "This project URL is already in use.",
   "apiLimit": "Too many attempts. Try again in 15 minutes.",
   "apiTooLarge": "The file is larger than 20 MB.",
-  "apiMissing": "This item could not be found."
+  "apiMissing": "This item could not be found.",
+  "contactEmail": "Email",
+  "contactDirect": "Messages",
+  "contactPlatforms": "Freelance profiles",
+  "contactArchive": "Archive",
+  "contactFooterLabel": "Contact links"
 }

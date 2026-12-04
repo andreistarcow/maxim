@@ -10,11 +10,8 @@
   "work": "Работы",
   "about": "Обо мне",
   "contact": "Контакты",
-  "contactHeading": "Сделаем",
-  "contactHeadingEnd": "что-нибудь.",
-  "contactIntro": "Любой проект начинается с разговора.",
-  "contactAction": "Написать Максиму",
-  "contactPending": "Контакты появятся позже.",
+  "contactHeading": "Обсудим",
+  "contactHeadingEnd": "проект?",
   "studioLogin": "Вход в студию",
   "backToTop": "Наверх ↑",
   "identityLine": "Айдентика. 3D. Диджитал.",
@@ -173,5 +170,10 @@
   "apiConflict": "Этот адрес проекта уже используется.",
   "apiLimit": "Слишком много попыток. Попробуйте через 15 минут.",
   "apiTooLarge": "Размер файла превышает 20 МБ.",
-  "apiMissing": "Запись или файл не найдены."
+  "apiMissing": "Запись или файл не найдены.",
+  "contactEmail": "Почта",
+  "contactDirect": "Связь напрямую",
+  "contactPlatforms": "Фриланс-площадки",
+  "contactArchive": "Архив",
+  "contactFooterLabel": "Контакты автора"
 }

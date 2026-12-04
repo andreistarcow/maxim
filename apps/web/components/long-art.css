@@ -1,0 +1,71 @@
+.detail-image-button.long-art img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: none;
+  margin-inline: auto;
+}
+
+.lightbox-stage.read-width img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+.long-art .image-expand {
+  top: 20px;
+  bottom: auto;
+}
+
+.lightbox-stage.read-width {
+  display: block;
+  overscroll-behavior: contain;
+}
+
+.lightbox-stage:focus-visible {
+  outline-offset: -3px;
+}
+
+.original-link svg,
+.viewer-close svg {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  .long-art .image-expand {
+    top: 12px;
+  }
+
+  .lightbox-bar .original-link,
+  .lightbox-bar .viewer-close {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .lightbox-bar .viewer-close {
+    padding: 0;
+  }
+
+  .original-link span,
+  .viewer-close span {
+    display: none;
+  }
+
+  .original-link svg,
+  .viewer-close svg {
+    display: block;
+  }
+
+  .lightbox-bar > span {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lightbox .lightbox-bar > div {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+}

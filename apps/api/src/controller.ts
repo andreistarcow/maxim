@@ -169,7 +169,12 @@ export class ApiController {
       const extension = format === "jpeg" ? "jpg" : format!;
       originalPath = join(dataDir, "uploads", `${id}.original.${extension}`);
       await writeFile(originalPath, file.buffer, { flag: "wx" });
-      const result = await image.clone().webp({ quality: 95 }).toFile(fullPath);
+      const maxWebpDimension = 16383;
+      const workingCopy = image.clone();
+      if (Math.max(metadata.width, metadata.height) > maxWebpDimension) {
+        workingCopy.resize(maxWebpDimension, maxWebpDimension, { fit: "inside", withoutEnlargement: true });
+      }
+      await workingCopy.webp({ quality: 95 }).toFile(fullPath);
       await image
         .clone()
         .resize(1400, 1050, {
@@ -182,8 +187,8 @@ export class ApiController {
         id,
         url: `/api/media/${id}.original.${extension}`,
         thumb: `/api/media/${id}-thumb.webp`,
-        width: result.width,
-        height: result.height,
+        width: metadata.autoOrient.width,
+        height: metadata.autoOrient.height,
         alt:
           file.originalname.replace(/\.[^.]+$/, "").slice(0, 300) ||
           "Project image",

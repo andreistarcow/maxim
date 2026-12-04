@@ -264,6 +264,20 @@ test("portfolio upload, publishing, privacy and session lifecycle", async (t) =>
       );
     },
   );
+  await t.test("preserves long design sheets and generates editable previews", async () => {
+    const sheet = await sharp({
+      create: { width: 512, height: 20000, channels: 3, background: "#dde1ea" },
+    }).png().toBuffer();
+    const media = await upload(sheet, "listing.png");
+    assert.deepEqual([media.width, media.height], [512, 20000]);
+    const original = await request(media.url.slice("/api/".length));
+    assert.deepEqual(Buffer.from(await original.arrayBuffer()), sheet);
+    const crop = await request(`admin/media/${media.id}/crop`, "POST", { auto: false, x: 0.5, y: 1 });
+    assert.equal(crop.status, 201);
+    const preview = await request((await crop.json()).thumb.slice("/api/".length));
+    const metadata = await sharp(Buffer.from(await preview.arrayBuffer())).metadata();
+    assert.deepEqual([metadata.width, metadata.height], [1400, 1050]);
+  });
   await t.test("keeps drafts and their images private", async () => {
     const response = await request("admin/projects", "POST", input);
     assert.equal(response.status, 201);

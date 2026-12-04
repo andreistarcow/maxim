@@ -85,6 +85,7 @@ for (const [
     .run(JSON.stringify(project), project.id);
 }
 localizeDemo(store);
+store.initializeSections();
 console.log(
   "Demo projects are ready. Replace them with real work before launch.",
 );

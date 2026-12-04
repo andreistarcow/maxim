@@ -29,7 +29,7 @@ import { z } from "zod";
 import { dataDir, secureCookie } from "./config";
 import { Store, verifyPassword } from "./store";
 import { AuthGuard } from "./auth";
-import { projectSchema, profileSchema } from "./schema";
+import { projectSchema, profileSchema, sectionSchema } from "./schema";
 function parse<T>(schema: z.ZodType<T>, body: unknown): T {
   const result = schema.safeParse(body);
   if (!result.success)
@@ -49,7 +49,7 @@ export class ApiController {
     return { ok: true };
   }
   @Get("portfolio") portfolio() {
-    return { projects: this.store.list(), profile: this.store.profile() };
+    return this.store.portfolio();
   }
   @Get("projects/:slug") project(@Param("slug") slug: string) {
     const project = this.store.list().find((project) => project.slug === slug);
@@ -114,7 +114,30 @@ export class ApiController {
   @UseGuards(AuthGuard)
   admin(@Res({ passthrough: true }) res: Response) {
     res.setHeader("Cache-Control", "no-store");
-    return { projects: this.store.list(true), profile: this.store.profile() };
+    return this.store.portfolio(true);
+  }
+  @Post("admin/sections")
+  @UseGuards(AuthGuard)
+  createSection(@Body() body: unknown) {
+    return this.store.saveSection(parse(sectionSchema, body));
+  }
+  @Put("admin/sections/:id")
+  @UseGuards(AuthGuard)
+  updateSection(@Param("id") id: string, @Body() body: unknown) {
+    return this.store.saveSection(parse(sectionSchema, body), id);
+  }
+  @Post("admin/sections/:id/move")
+  @UseGuards(AuthGuard)
+  @HttpCode(200)
+  moveSection(@Param("id") id: string, @Body() body: unknown) {
+    const { direction } = parse(z.object({ direction: z.enum(["up", "down"]) }), body);
+    return this.store.moveSection(id, direction);
+  }
+  @Delete("admin/sections/:id")
+  @UseGuards(AuthGuard)
+  @HttpCode(204)
+  removeSection(@Param("id") id: string) {
+    this.store.removeSection(id);
   }
   @Post("admin/projects")
   @UseGuards(AuthGuard)

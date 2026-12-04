@@ -16,7 +16,7 @@ import {
 } from "node:crypto";
 import { promisify } from "node:util";
 import { dataDir } from "./config";
-import type { Media, Profile, Project, ProjectInput } from "./schema";
+import type { Media, Profile, Project, ProjectInput, Section, SectionInput } from "./schema";
 const derive = promisify(scrypt);
 export async function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
@@ -31,6 +31,18 @@ export async function verifyPassword(password: string, stored: string) {
 }
 export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
+function defaultSections(threeD: string[] = []): Section[] {
+  return [
+    { id: "3d-work", title: "3D work", titleRu: "3D-работы", projectIds: threeD },
+    { id: "fdm-printing", title: "FDM printing", titleRu: "FDM-печать", projectIds: [] },
+    { id: "amazon", title: "Amazon", titleRu: "Амазон", projectIds: [] },
+  ];
+}
+function sectionIndex(sections: Section[], id: string) {
+  const index = sections.findIndex(section => section.id === id);
+  if (index < 0) throw new NotFoundException();
+  return index;
+}
 @Injectable()
 export class Store {
   readonly db: Database.Database;
@@ -64,6 +76,7 @@ export class Store {
         behance: "",
         dribbble: "",
       });
+    this.initializeSections();
   }
   setting<T = unknown>(key: string): T | undefined {
     const row = this.db
@@ -75,6 +88,61 @@ export class Store {
     this.db
       .prepare("INSERT OR REPLACE INTO settings VALUES (?, ?)")
       .run(key, JSON.stringify(value));
+  }
+  initializeSections() {
+    this.db.transaction(() => {
+      if (this.setting("sections") !== undefined) return;
+      const projects = this.list(true);
+      if (!projects.length) return;
+      const demos = projects.filter(project =>
+        project.demo && project.category === "3D & Art direction" &&
+        project.images.some(image => image.id === `demo-${project.slug}`),
+      );
+      this.setSetting("sections", defaultSections(demos.map(project => project.id)));
+    }).immediate();
+  }
+  sections(): Section[] {
+    return this.setting<Section[]>("sections") ?? defaultSections();
+  }
+  portfolio(all = false) {
+    const projects = this.list(all);
+    const visible = new Set(projects.map(project => project.id));
+    const sections = this.sections().map(section => ({
+      ...section,
+      projectIds: section.projectIds.filter(id => visible.has(id)),
+    }));
+    return { projects, profile: this.profile(), sections };
+  }
+  private updateSections<T>(change: (sections: Section[]) => T): T {
+    return this.db.transaction(() => {
+      const sections = this.sections();
+      const result = change(sections);
+      this.setSetting("sections", sections);
+      return result;
+    }).immediate();
+  }
+  saveSection(input: SectionInput, id?: string): Section {
+    return this.updateSections(sections => {
+      const index = id === undefined ? sections.length : sectionIndex(sections, id);
+      const exists = this.db.prepare("SELECT 1 FROM projects WHERE id = ?");
+      if (input.projectIds.some(projectId => !exists.get(projectId)))
+        throw new BadRequestException("A selected project no longer exists.");
+      const section = { ...input, id: id ?? randomUUID() };
+      sections[index] = section;
+      return section;
+    });
+  }
+  moveSection(id: string, direction: "up" | "down"): Section[] {
+    return this.updateSections(sections => {
+      const from = sectionIndex(sections, id);
+      const to = from + (direction === "up" ? -1 : 1);
+      if (to >= 0 && to < sections.length)
+        [sections[from], sections[to]] = [sections[to], sections[from]];
+      return sections;
+    });
+  }
+  removeSection(id: string) {
+    this.updateSections(sections => sections.splice(sectionIndex(sections, id), 1));
   }
   list(all = false): Project[] {
     return (
@@ -123,8 +191,12 @@ export class Store {
     return project;
   }
   remove(id: string) {
-    if (!this.db.prepare("DELETE FROM projects WHERE id = ?").run(id).changes)
-      throw new NotFoundException();
+    this.updateSections(sections => {
+      if (!this.db.prepare("DELETE FROM projects WHERE id = ?").run(id).changes)
+        throw new NotFoundException();
+      for (const section of sections)
+        section.projectIds = section.projectIds.filter(projectId => projectId !== id);
+    });
   }
   addMedia(media: Media) {
     this.db

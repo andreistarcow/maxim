@@ -6,6 +6,7 @@ import { resolve, join } from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import sharp from "sharp";
+import type { Section } from "./schema";
 const port = 14567;
 const base = `http://127.0.0.1:${port}/api`;
 const password = randomBytes(24).toString("hex");
@@ -109,6 +110,7 @@ test("portfolio upload, publishing, privacy and session lifecycle", async (t) =>
     height: number;
   };
   let thumbnail: typeof image;
+  let section: Section;
   let project: {
     id: string;
     images: { thumb: string; thumbnailMode?: string }[];
@@ -137,6 +139,13 @@ test("portfolio upload, publishing, privacy and session lifecycle", async (t) =>
         (await request("admin/projects", "POST", input, false)).status,
         401,
       );
+      for (const [path, method] of [
+        ["admin/sections", "POST"],
+        ["admin/sections/amazon", "PUT"],
+        ["admin/sections/amazon/move", "POST"],
+        ["admin/sections/amazon", "DELETE"],
+      ])
+        assert.equal((await request(path, method, undefined, false)).status, 401);
       assert.equal(
         (
           await fetch(`${base}/auth/login`, {
@@ -296,6 +305,35 @@ test("portfolio upload, publishing, privacy and session lifecycle", async (t) =>
       404,
     );
   });
+  await t.test("curates bilingual sections without disclosing draft memberships", async () => {
+    const defaults: Section[] = (await (await request("admin")).json()).sections;
+    assert.deepEqual(defaults.map(item => item.titleRu), ["3D-работы", "FDM-печать", "Амазон"]);
+    const input = { title: "Print", titleRu: "Печать", projectIds: [project.id] };
+    const created = await request("admin/sections", "POST", input);
+    assert.equal(created.status, 201);
+    section = await created.json();
+    assert.deepEqual(section, { ...input, id: section.id });
+    const path = `admin/sections/${section.id}`;
+    const updated = await request(path, "PUT", { ...input, title: "Print series", titleRu: "" });
+    assert.equal(updated.status, 200);
+    section = await updated.json();
+    for (const invalid of [{ title: " " }, { projectIds: ["missing"] }, { projectIds: [project.id, project.id] }])
+      assert.equal((await request(path, "PUT", { ...input, ...invalid })).status, 400);
+    const moved = await request(`${path}/move`, "POST", { direction: "up" });
+    assert.equal(moved.status, 200);
+    assert.equal((await moved.json())[2].id, section.id);
+    const movedBack = await request(`${path}/move`, "POST", { direction: "down" });
+    assert.equal((await movedBack.json())[3].id, section.id);
+    const visible: Section[] = (await (await request("portfolio")).json()).sections;
+    assert.deepEqual(visible[3], { ...section, projectIds: [] });
+    const other = await (await request("admin/sections", "POST", section)).json();
+    assert.deepEqual(other.projectIds, section.projectIds);
+    assert.equal((await request(`admin/sections/${other.id}`, "DELETE")).status, 204);
+    assert.equal((await request("admin/sections/amazon", "DELETE")).status, 204);
+    assert.equal((await request("admin/sections/amazon", "PUT", input)).status, 404);
+    assert.equal((await request("admin/sections/amazon/move", "POST", { direction: "up" })).status, 404);
+    assert.equal((await request("admin/sections/amazon", "DELETE")).status, 404);
+  });
   await t.test(
     "validates publishing, slug uniqueness and media references",
     async () => {
@@ -445,6 +483,9 @@ test("portfolio upload, publishing, privacy and session lifecycle", async (t) =>
       await stop();
       await start();
       assert.equal((await request("admin")).status, 200);
+      const sections: Section[] = (await (await request("portfolio")).json()).sections;
+      assert.deepEqual(sections.map(item => item.id), ["3d-work", "fdm-printing", section.id]);
+      assert.deepEqual(sections[2], section);
       assert.equal(
         (await request("projects/portrait-test", "GET", undefined, false))
           .status,
@@ -459,6 +500,8 @@ test("portfolio upload, publishing, privacy and session lifecycle", async (t) =>
         (await request(`admin/projects/${project.id}`, "PUT", input)).status,
         200,
       );
+      assert.deepEqual((await (await request("portfolio")).json()).sections[2].projectIds, []);
+      assert.deepEqual((await (await request("admin")).json()).sections[2].projectIds, [project.id]);
       assert.equal(
         (await request(image.url.replace("/api/", ""), "GET", undefined, false))
           .status,
@@ -479,6 +522,8 @@ test("portfolio upload, publishing, privacy and session lifecycle", async (t) =>
         (await request(`admin/projects/${project.id}`, "DELETE")).status,
         204,
       );
+      const remaining = await request(`admin/sections/${section.id}/move`, "POST", { direction: "down" });
+      assert.deepEqual((await remaining.json())[2].projectIds, []);
       assert.equal(
         (await request(`admin/projects/${project.id}`, "PUT", input)).status,
         404,

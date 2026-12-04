@@ -6,6 +6,16 @@ export const categories = [
   "Editorial",
   "Digital design",
 ] as const;
+export const sectionSchema = z.object({
+  title: z.string().trim().min(1).max(100),
+  titleRu: z.string().trim().max(100).default(""),
+  projectIds: z.array(z.string().min(1).max(100)).refine(
+    (ids) => new Set(ids).size === ids.length,
+    "Each project can appear only once in a section.",
+  ),
+});
+export type SectionInput = z.infer<typeof sectionSchema>;
+export type Section = SectionInput & { id: string };
 export const projectSchema = z
   .object({
     title: z.string().trim().min(1).max(100),

@@ -1,8 +1,12 @@
 "use client";
+import { useTranslations } from "next-intl";
+import { useAdminError } from "./use-admin-error";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { api, ApiError, messageOf } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import type { Portfolio, Profile, Project } from "@/lib/types";
 export function useAdmin() {
+  const t = useTranslations();
+  const messageOf = useAdminError();
   const [data, setData] = useState<Portfolio | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -21,7 +25,7 @@ export function useAdmin() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [messageOf]);
   useEffect(() => {
     void reload();
   }, [reload]);
@@ -72,8 +76,8 @@ export function useAdmin() {
     setEditing(null);
     setNotice(
       project.published
-        ? "Project published. Your portfolio is up to date."
-        : "Draft saved. Only you can see it.",
+        ? t("projectPublished")
+        : t("draftSaved"),
     );
   };
   const removed = (id: string) => {
@@ -86,11 +90,11 @@ export function useAdmin() {
         : previous,
     );
     setEditing(null);
-    setNotice("Project deleted.");
+    setNotice(t("projectDeleted"));
   };
   const profileSaved = (profile: Profile) => {
     setData((previous) => (previous ? { ...previous, profile } : previous));
-    setNotice("Profile saved.");
+    setNotice(t("profileSaved"));
   };
   const selectWork = () => {
     setView("work");

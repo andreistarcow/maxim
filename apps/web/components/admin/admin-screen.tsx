@@ -1,33 +1,31 @@
 "use client";
+import { LanguageSwitch } from "../language-switch";
+import { categoryMessage } from "@/lib/localized-content";
+import { useTranslations } from "next-intl";
 import { sitePath } from "@/lib/site-path";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useAdmin } from "./use-admin";
 import { ProjectEditor } from "./project-editor";
 import { ProfileEditor } from "./profile-editor";
 export function AdminScreen() {
+  const t = useTranslations();
   const admin = useAdmin();
   if (admin.loading)
     return (
-      <main id="main" className="admin-loading" aria-busy="true">
-        Opening your studio…
-      </main>
+      <main id="main" className="admin-loading" aria-busy="true">{t("openingStudio")}</main>
     );
   if (!admin.data)
     return (
       <main id="main" className="login-page">
         <Link href="/" className="login-brand">
-          <span className="monogram">mp</span> Maxim Presnov
-        </Link>
-        <form className="login-form" onSubmit={admin.login}>
-          <h1>Back in the studio.</h1>
-          <p>Sign in to add work and update your portfolio.</p>
-          <label>
-            Username
-            <input name="username" autoComplete="username" required autoFocus />
+          <span className="monogram">mp</span>{t("designerName")}</Link>
+        <LanguageSwitch />
+      <form className="login-form" onSubmit={admin.login}>
+          <h1>{t("loginTitle")}</h1>
+          <p>{t("loginDescription")}</p>
+          <label>{t("username")}<input name="username" autoComplete="username" required autoFocus />
           </label>
-          <label>
-            Password
-            <input
+          <label>{t("password")}<input
               name="password"
               type="password"
               autoComplete="current-password"
@@ -40,13 +38,11 @@ export function AdminScreen() {
             </p>
           )}
           <button className="primary-button" disabled={admin.busy}>
-            {admin.busy ? "Signing in…" : "Sign in"}
+            {admin.busy ? t("signingIn") : t("signIn")}
           </button>
-          <Link className="login-return" href="/">
-            ← Back to portfolio
-          </Link>
+          <Link className="login-return" href="/">{t("backToPortfolio")}</Link>
         </form>
-        <p className="login-footnote">A place for your next good idea.</p>
+        <p className="login-footnote">{t("loginFootnote")}</p>
       </main>
     );
   return (
@@ -56,37 +52,31 @@ export function AdminScreen() {
           <span className="monogram">mp</span>
           <span>
             {admin.data.profile.name}
-            <span className="header-role">Portfolio studio</span>
+            <span className="header-role">{t("studio")}</span>
           </span>
         </Link>
         <div>
-          <Link href="/" target="_blank">
-            View portfolio ↗
-          </Link>
+          {!admin.editing && <LanguageSwitch />}
+          <Link href="/" target="_blank">{t("viewPortfolio")}</Link>
           <button
             className="quiet-button"
             onClick={admin.logout}
             disabled={admin.busy}
-          >
-            Sign out
-          </button>
+          >{t("signOut")}</button>
         </div>
       </header>
       <main id="main" className="admin-main">
         {!admin.editing && (
-          <nav className="admin-tabs" aria-label="Studio sections">
+          <nav className="admin-tabs" aria-label={t("studioSections")}>
             <button
               aria-current={admin.view === "work" ? "page" : undefined}
               onClick={admin.selectWork}
-            >
-              Your work <span>{admin.data.projects.length}</span>
+            >{t("yourWork")}<span>{admin.data.projects.length}</span>
             </button>
             <button
               aria-current={admin.view === "profile" ? "page" : undefined}
               onClick={admin.selectProfile}
-            >
-              Profile & contact
-            </button>
+            >{t("profileContact")}</button>
           </nav>
         )}
         {admin.notice && (
@@ -116,18 +106,13 @@ export function AdminScreen() {
           <>
             <div className="editor-heading">
               <div>
-                <h1>Your work</h1>
-                <p>A collection worth keeping up to date.</p>
+                <h1>{t("yourWork")}</h1>
+                <p>{t("workIntro")}</p>
               </div>
-              <button className="primary-button" onClick={admin.newProject}>
-                ＋ Add project
-              </button>
+              <button className="primary-button" onClick={admin.newProject}>{t("addProject")}</button>
             </div>
             {admin.data.projects.some((project) => project.demo) && (
-              <div className="demo-notice">
-                The sample projects show how your portfolio can look. Replace
-                them with your own work before sharing it with employers.
-              </div>
+              <div className="demo-notice">{t("sampleNotice")}</div>
             )}
             <div className="admin-projects">
               {admin.data.projects.map((project) => (
@@ -139,39 +124,35 @@ export function AdminScreen() {
                   {project.images[0] ? (
                     <img src={sitePath(project.images[0].thumb)} alt="" />
                   ) : (
-                    <span className="no-cover">No cover</span>
+                    <span className="no-cover">{t("noCover")}</span>
                   )}
                   <span className="admin-project-title">
                     <strong>{project.title}</strong>
                     <span>
-                      {project.category}
-                      {project.demo ? " · Demo" : ""}
+                      {t(categoryMessage(project.category))}
+                      {project.demo ? " · " + t("demoShort") : ""}
                     </span>
                   </span>
                   <span
                     className={`project-status ${project.published ? "published" : ""}`}
                   >
-                    {project.published ? "Published" : "Draft"}
+                    {project.published ? t("published") : t("draft")}
                   </span>
-                  <span className="admin-edit-label">Edit ↗</span>
+                  <span className="admin-edit-label">{t("edit")}</span>
                 </button>
               ))}
             </div>
             {!admin.data.projects.length && (
               <div className="admin-empty">
-                <h2>Your first project starts here.</h2>
-                <p>
-                  Add images, tell the story, and publish when you’re ready.
-                </p>
-                <button className="primary-button" onClick={admin.newProject}>
-                  Add your first project
-                </button>
+                <h2>{t("firstProject")}</h2>
+                <p>{t("firstProjectDescription")}</p>
+                <button className="primary-button" onClick={admin.newProject}>{t("addFirstProject")}</button>
               </div>
             )}
           </>
         )}
       </main>
-      <footer className="admin-footer">Your work, in good company.</footer>
+      <footer className="admin-footer">{t("studioFooter")}</footer>
     </div>
   );
 }

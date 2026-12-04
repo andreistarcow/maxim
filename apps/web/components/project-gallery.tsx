@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { sitePath } from "@/lib/site-path";
 import type { Media } from "@/lib/types";
 import { useLightbox } from "./use-lightbox";
@@ -9,6 +10,7 @@ export function ProjectGallery({
   images: Media[];
   title: string;
 }) {
+  const t = useTranslations();
   const viewer = useLightbox(images.length);
   const current = images[viewer.index];
   return (
@@ -19,7 +21,7 @@ export function ProjectGallery({
             <button
               className="detail-image-button"
               onClick={() => viewer.open(index)}
-              aria-label={`Enlarge ${image.alt}`}
+              aria-label={t("enlarge", {alt: image.alt})}
             >
               <img
                 src={sitePath(image.url)}
@@ -28,9 +30,7 @@ export function ProjectGallery({
                 height={image.height}
                 loading={index ? "lazy" : "eager"}
               />
-              <span className="image-expand" aria-hidden="true">
-                View full size ↗
-              </span>
+              <span className="image-expand" aria-hidden="true">{t("fullSize")}</span>
             </button>
             <figcaption>
               <span>{image.alt}</span>
@@ -46,7 +46,7 @@ export function ProjectGallery({
         className="lightbox"
         onCancel={viewer.close}
         onClose={viewer.close}
-        aria-label={`${title} image viewer`}
+        aria-label={t("imageViewer", {title})}
       >
         <div className="lightbox-bar">
           <span>
@@ -54,20 +54,16 @@ export function ProjectGallery({
           </span>
           <div>
             <button onClick={viewer.toggleZoom}>
-              {viewer.zoomed ? "Fit to screen" : "Zoom in"}
+              {viewer.zoomed ? t("fitScreen") : t("zoom")}
             </button>
             {current && (
-              <a href={sitePath(current.url)} target="_blank" rel="noreferrer">
-                Open original ↗
-              </a>
+              <a href={sitePath(current.url)} target="_blank" rel="noreferrer">{t("original")}</a>
             )}
             <button
               onClick={viewer.close}
               autoFocus
-              aria-label="Close image viewer"
-            >
-              Close ×
-            </button>
+              aria-label={t("closeViewer")}
+            >{t("close")}</button>
           </div>
         </div>
         {viewer.opened && current && (
@@ -79,18 +75,14 @@ export function ProjectGallery({
           <button
             onClick={viewer.previous}
             disabled={images.length < 2}
-            aria-label="Previous image"
-          >
-            ← Previous
-          </button>
+            aria-label={t("previousImage")}
+          >{t("previous")}</button>
           <span>{current?.alt}</span>
           <button
             onClick={viewer.next}
             disabled={images.length < 2}
-            aria-label="Next image"
-          >
-            Next →
-          </button>
+            aria-label={t("nextImage")}
+          >{t("next")}</button>
         </div>
       </dialog>
     </>

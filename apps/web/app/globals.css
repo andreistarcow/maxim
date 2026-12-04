@@ -1081,3 +1081,9 @@ a {
   .hero-bottom > span { display: none; }
   .hero-bottom .hero-action { width: 100%; justify-content: space-between; white-space: nowrap; }
 }
+
+.language-switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap;line-height:1}
+.language-switch a,.language-switch span{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:28px}
+.language-switch a{color:var(--muted)}
+.language-switch [aria-current]{color:var(--accent)}
+@media(max-width:650px){.site-header{flex-wrap:wrap}.site-header nav{margin-left:auto;max-width:100%;flex-wrap:wrap}.site-header nav .language-switch a{padding:0}.hero h1{overflow-wrap:anywhere}}

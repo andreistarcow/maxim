@@ -20,6 +20,13 @@ export const projectSchema = z
     description: z.string().trim().max(12000),
     role: z.string().trim().max(160),
     tools: z.string().trim().max(240),
+    ru: z.object({
+      title: z.string().trim().max(100).optional(),
+      summary: z.string().trim().max(240).optional(),
+      description: z.string().trim().max(12000).optional(),
+      role: z.string().trim().max(160).optional(),
+      tools: z.string().trim().max(240).optional(),
+    }).optional(),
     published: z.boolean(),
     demo: z.boolean().default(false),
     images: z
@@ -27,6 +34,7 @@ export const projectSchema = z
         z.object({
           id: z.string().min(1).max(100),
           alt: z.string().trim().min(1).max(300),
+          altRu: z.string().trim().max(300).optional(),
         }),
       )
       .max(30),
@@ -43,6 +51,13 @@ export const projectSchema = z
     }
   });
 export const profileSchema = z.object({
+  ru: z.object({
+    name: z.string().trim().max(80).optional(),
+    headline: z.string().trim().max(100).optional(),
+    intro: z.string().trim().max(240).optional(),
+    about: z.string().trim().max(2000).optional(),
+    availability: z.string().trim().max(100).optional(),
+  }).optional(),
   name: z.string().trim().min(1).max(80),
   headline: z.string().trim().min(1).max(100),
   intro: z.string().trim().min(1).max(240),
@@ -67,6 +82,7 @@ export type Media = {
   width: number;
   height: number;
   alt: string;
+  altRu?: string;
   thumbnailMode?: "auto" | "manual" | "custom";
   crop?: { x: number; y: number } | null;
 };

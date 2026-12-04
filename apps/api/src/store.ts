@@ -53,6 +53,12 @@ export class Store {
           "Graphic designer exploring identity, dimension, and the space in between.",
         about:
           "I’m Maxim, a multidisciplinary graphic designer. I work across visual identities, 3D imagery, pixel art, and digital experiences. Different tools, one intention: make something worth looking at.",
+        ru: {
+          name: "Максим Преснов",
+          headline: "Идеи в образах.",
+          intro: "Графический дизайнер. Работаю с айдентикой, 3D и цифровой графикой.",
+          about: "Я Максим, графический дизайнер. Работаю с айдентикой, 3D, пиксельной графикой и цифровым дизайном. Подбираю форму под идею и довожу её до готовой работы.",
+        },
         email: "",
         availability: "",
         behance: "",
@@ -91,7 +97,7 @@ export class Store {
         throw new BadRequestException(
           "An image no longer exists. Upload it again.",
         );
-      return { ...JSON.parse(row.data), alt: image.alt } as Media;
+      return { ...JSON.parse(row.data), alt: image.alt, altRu: image.altRu } as Media;
     });
     const now = new Date().toISOString();
     const project = {

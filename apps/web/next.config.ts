@@ -1,3 +1,4 @@
+import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
 import { existsSync } from "node:fs";
 import { loadEnvFile } from "node:process";
@@ -34,4 +35,4 @@ const config: NextConfig = {
   experimental: { proxyClientMaxBodySize: "25mb" },
   poweredByHeader: false,
 };
-export default config;
+export default createNextIntlPlugin()(config);

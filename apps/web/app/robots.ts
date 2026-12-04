@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api/admin", "/api/auth"].map(sitePath),
+      disallow: ["/admin", "/ru/admin", "/api/admin", "/api/auth"].map(sitePath),
     },
     sitemap: `${process.env.APP_ORIGIN || "http://localhost:3000"}${sitePath("/sitemap.xml")}`,
   };

@@ -1,3 +1,4 @@
+import { localizeDemo } from "./localize-demo";
 import { Store } from "./store";
 const store = new Store();
 const generated = [
@@ -53,7 +54,7 @@ const samples = [
 for (const [
   index,
   [slug, title, category, summary, role],
-] of samples.entries()) {
+] of (process.argv.includes("--translate-existing") ? [] : samples).entries()) {
   if (store.list(true).some((project) => project.slug === slug)) continue;
   const id = `demo-${slug}`;
   if (!store.db.prepare("SELECT id FROM media WHERE id = ?").get(id))
@@ -83,6 +84,7 @@ for (const [
     .prepare("UPDATE projects SET data = ? WHERE id = ?")
     .run(JSON.stringify(project), project.id);
 }
+localizeDemo(store);
 console.log(
   "Demo projects are ready. Replace them with real work before launch.",
 );

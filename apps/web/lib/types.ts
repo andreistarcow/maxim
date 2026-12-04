@@ -5,10 +5,12 @@ export type Media = {
   width: number;
   height: number;
   alt: string;
+  altRu?: string;
   thumbnailMode?: "auto" | "manual" | "custom";
   crop?: { x: number; y: number } | null;
 };
 export type Project = {
+  ru?: Partial<Pick<Project, "title" | "summary" | "description" | "role" | "tools">>;
   id: string;
   title: string;
   slug: string;
@@ -25,6 +27,7 @@ export type Project = {
   updatedAt: string;
 };
 export type Profile = {
+  ru?: Partial<Pick<Profile, "name" | "headline" | "intro" | "about" | "availability">>;
   name: string;
   headline: string;
   intro: string;

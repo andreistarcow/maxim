@@ -1,6 +1,7 @@
 "use client";
+import { useAdminError } from "./use-admin-error";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { api, messageOf } from "@/lib/api";
+import { api } from "@/lib/api";
 import type { Media } from "@/lib/types";
 export function useCropEditor(
   image: Media,
@@ -8,6 +9,7 @@ export function useCropEditor(
   onClose: () => void,
 ) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const messageOf = useAdminError();
   const [x, setX] = useState(image.crop?.x ?? 0.5);
   const [y, setY] = useState(image.crop?.y ?? 0.5);
   const [busy, setBusy] = useState(false);

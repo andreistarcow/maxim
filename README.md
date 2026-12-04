@@ -91,3 +91,13 @@ The API integration suite uses a temporary database and tests authorization, ori
 - `docs/implementation.md`: direction, reference research, and build plan.
 
 All React screen behavior lives in named hooks alongside its feature components. Public content is server-rendered, images are lazy-loaded below the fold, and no external fonts or third-party tracking scripts are used.
+
+## English and Russian
+
+English uses the original URLs. Russian uses `/ru` before the page path (after the configured deployment prefix, if present). The language switch links to the same page in the other language. Public pages expose locale-specific metadata and alternate URLs.
+
+Interface messages live in `apps/web/messages/en.json` and `apps/web/messages/ru.json`. Both catalogs use the same keys and ICU plural rules where needed. Next.js server pages and React client components share these catalogs through `next-intl`.
+
+Use **Russian content** in the project or profile editor to enter translations. Each image also supports a Russian description. Empty Russian fields use the matching English text. The languages share project URLs, images, publication status, and admin sessions.
+
+To translate existing bundled demos and the untouched starter profile without recreating deleted samples, run `node apps/api/dist/seed.js --translate-existing` after building, with the same data directory as the application.

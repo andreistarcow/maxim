@@ -1,4 +1,6 @@
 "use client";
+import { categoryMessage } from "@/lib/localized-content";
+import { useTranslations } from "next-intl";
 import { sitePath } from "@/lib/site-path";
 import type { Project } from "@/lib/types";
 import { categories } from "@/lib/types";
@@ -15,6 +17,7 @@ export function ProjectEditor({
   onRemoved: (id: string) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations();
   const editor = useProjectEditor(project, onSaved, onRemoved, onClose);
   return (
     <>
@@ -25,10 +28,8 @@ export function ProjectEditor({
               type="button"
               className="back-editor"
               onClick={editor.cancel}
-            >
-              ← Back to work
-            </button>
-            <h1>{project ? "Edit project" : "New project"}</h1>
+            >{t("backEditor")}</button>
+            <h1>{project ? t("editProject") : t("newProject")}</h1>
           </div>
           <button
             className="primary-button"
@@ -36,10 +37,10 @@ export function ProjectEditor({
             disabled={editor.busy || editor.uploading}
           >
             {editor.busy
-              ? "Saving…"
+              ? t("saving")
               : editor.draft.published
-                ? "Save & publish"
-                : "Save draft"}
+                ? t("savePublish")
+                : t("saveDraft")}
           </button>
         </div>
         {editor.error && (
@@ -49,31 +50,25 @@ export function ProjectEditor({
         )}
         <div className="editor-columns">
           <div className="editor-fields">
-            <label>
-              Project title
-              <input
+            <label>{t("projectTitle")}<input
                 required
                 maxLength={100}
                 value={editor.draft.title}
                 onChange={editor.change("title")}
-                placeholder="A name for this project"
+                placeholder={t("projectTitlePlaceholder")}
               />
             </label>
             <div className="form-pair">
-              <label>
-                Discipline
-                <select
+              <label>{t("discipline")}<select
                   value={editor.draft.category}
                   onChange={editor.change("category")}
                 >
                   {categories.map((category) => (
-                    <option key={category}>{category}</option>
+                    <option key={category} value={category}>{t(categoryMessage(category))}</option>
                   ))}
                 </select>
               </label>
-              <label>
-                Year
-                <input
+              <label>{t("year")}<input
                   required
                   pattern="(19|20)[0-9]{2}"
                   value={editor.draft.year}
@@ -83,41 +78,33 @@ export function ProjectEditor({
                 />
               </label>
             </div>
-            <label>
-              Short description
-              <textarea
+            <label>{t("summary")}<textarea
                 rows={2}
                 maxLength={240}
                 value={editor.draft.summary}
                 onChange={editor.change("summary")}
-                placeholder="The idea in one or two sentences."
+                placeholder={t("summaryPlaceholder")}
                 required={editor.draft.published}
               />
             </label>
-            <label>
-              Project story
-              <textarea
+            <label>{t("story")}<textarea
                 rows={8}
                 maxLength={12000}
                 value={editor.draft.description}
                 onChange={editor.change("description")}
-                placeholder="The brief, your approach, and what you made. Explain your contribution."
+                placeholder={t("storyPlaceholder")}
                 required={editor.draft.published}
               />
             </label>
             <div className="form-pair">
-              <label>
-                Your role
-                <input
+              <label>{t("yourRole")}<input
                   maxLength={160}
                   value={editor.draft.role}
                   onChange={editor.change("role")}
-                  placeholder="Art direction, design"
+                  placeholder={t("rolePlaceholder")}
                 />
               </label>
-              <label>
-                Tools
-                <input
+              <label>{t("tools")}<input
                   maxLength={240}
                   value={editor.draft.tools}
                   onChange={editor.change("tools")}
@@ -125,9 +112,7 @@ export function ProjectEditor({
                 />
               </label>
             </div>
-            <label>
-              Project URL
-              <span className="input-hint">
+            <label>{t("projectUrl")}<span className="input-hint">
                 /work/{editor.draft.slug || "project-name"}
               </span>
               <input
@@ -138,16 +123,23 @@ export function ProjectEditor({
                 onChange={editor.change("slug")}
               />
             </label>
-            <div className="publish-panel">
+            <details className="translation-editor">
+<summary>{t("russianContent")}</summary>
+<p className="input-hint">{t("russianHint")}</p>
+<label>{t("projectTitle")}<input lang="ru" maxLength={100} value={editor.draft.ru?.title ?? ""} onChange={editor.changeRussian("title")} /></label>
+<label>{t("summary")}<textarea lang="ru" maxLength={240} value={editor.draft.ru?.summary ?? ""} onChange={editor.changeRussian("summary")} /></label>
+<label>{t("story")}<textarea lang="ru" maxLength={12000} value={editor.draft.ru?.description ?? ""} onChange={editor.changeRussian("description")} /></label>
+<label>{t("yourRole")}<input lang="ru" maxLength={160} value={editor.draft.ru?.role ?? ""} onChange={editor.changeRussian("role")} /></label>
+<label>{t("tools")}<input lang="ru" maxLength={240} value={editor.draft.ru?.tools ?? ""} onChange={editor.changeRussian("tools")} /></label>
+</details>
+<div className="publish-panel">
               <label className="checkbox-label">
                 <input
                   type="checkbox"
                   checked={editor.draft.published}
                   onChange={editor.setPublished}
                 />
-                <span>
-                  Publish on portfolio
-                  <small>Drafts are visible only in your admin.</small>
+                <span>{t("publish")}<small>{t("draftPrivacy")}</small>
                 </span>
               </label>
               <label className="checkbox-label">
@@ -156,20 +148,16 @@ export function ProjectEditor({
                   checked={editor.draft.demo}
                   onChange={editor.setDemo}
                 />
-                <span>Label as demo project</span>
+                <span>{t("labelDemo")}</span>
               </label>
             </div>
           </div>
           <div className="image-editor">
             <div className="image-heading">
-              <h2>Project images</h2>
+              <h2>{t("projectImages")}</h2>
               <span>{editor.draft.images.length} / 30</span>
             </div>
-            <p className="input-hint">
-              The first image is your cover. Full images are never cropped. Use
-              an automatic preview or upload a separate, uncropped thumbnail.
-              Thumbnail changes apply immediately, including on published work.
-            </p>
+            <p className="input-hint">{t("projectImagesHelp")}</p>
             <label
               className={`upload-zone ${editor.uploading ? "uploading" : ""}`}
             >
@@ -185,10 +173,10 @@ export function ProjectEditor({
               </span>
               <strong>
                 {editor.uploading
-                  ? "Uploading & preparing previews…"
-                  : "Upload full images"}
+                  ? t("uploading")
+                  : t("upload")}
               </strong>
-              <span>JPEG, PNG, WebP, AVIF or GIF · up to 20 MB each</span>
+              <span>{t("imageFormats")}</span>
             </label>
             <div className="image-list">
               {editor.draft.images.map((image, index) => (
@@ -204,53 +192,46 @@ export function ProjectEditor({
                             : "cover",
                       }}
                     />
-                    <span>{index === 0 ? "Cover" : `Image ${index + 1}`}</span>
+                    <span>{index === 0 ? t("cover") : t("imageNumber", {number: index + 1})}</span>
                   </div>
                   <div className="image-item-controls">
-                    <label>
-                      Image description
-                      <input
+                    <label>{t("imageDescription")}<input
                         value={image.alt}
                         onChange={editor.imageAlt(image.id)}
                         required
                         maxLength={300}
                       />
                     </label>
-                    <div className="image-buttons">
+                    <label>{t("russianAlt")}<input lang="ru" value={image.altRu ?? ""} onChange={editor.imageAlt(image.id, "altRu")} maxLength={300} /></label>
+<div className="image-buttons">
                       <button
                         type="button"
                         onClick={() => editor.openCrop(image)}
                         disabled={
                           editor.uploading || image.id.startsWith("demo-")
                         }
-                      >
-                        Adjust crop
-                      </button>
-                      <label className="file-button">
-                        Custom thumbnail
-                        <input
+                      >{t("adjustCrop")}</button>
+                      <label className="file-button">{t("customThumbnail")}<input
                           type="file"
                           accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
                           onChange={editor.customThumbnail(image)}
                           disabled={editor.uploading}
                         />
                       </label>
-                      <a href={sitePath(image.url)} target="_blank" rel="noreferrer">
-                        Full image ↗
-                      </a>
+                      <a href={sitePath(image.url)} target="_blank" rel="noreferrer">{t("fullImage")}</a>
                     </div>
                     <div className="image-order">
                       <span>
                         {image.thumbnailMode === "custom"
-                          ? "Custom thumbnail · no crop"
+                          ? t("uncroppedThumbnail")
                           : image.thumbnailMode === "manual"
-                            ? "Adjusted 4:3 crop"
-                            : "Automatic 4:3 preview"}
+                            ? t("manualCrop")
+                            : t("autoPreview")}
                       </span>
                       <div>
                         <button
                           type="button"
-                          aria-label={`Move image ${index + 1} earlier`}
+                          aria-label={t("imageEarlier", {number: index + 1})}
                           disabled={index === 0 || editor.uploading}
                           onClick={() => editor.moveImage(index, -1)}
                         >
@@ -258,7 +239,7 @@ export function ProjectEditor({
                         </button>
                         <button
                           type="button"
-                          aria-label={`Move image ${index + 1} later`}
+                          aria-label={t("imageLater", {number: index + 1})}
                           disabled={
                             index === editor.draft.images.length - 1 ||
                             editor.uploading
@@ -271,9 +252,7 @@ export function ProjectEditor({
                           type="button"
                           onClick={() => editor.removeImage(image.id)}
                           disabled={editor.uploading}
-                        >
-                          Remove
-                        </button>
+                        >{t("remove")}</button>
                       </div>
                     </div>
                   </div>
@@ -288,18 +267,14 @@ export function ProjectEditor({
             className="quiet-button"
             onClick={editor.cancel}
             disabled={editor.busy || editor.uploading}
-          >
-            Cancel
-          </button>
+          >{t("cancel")}</button>
           {project && (
             <button
               type="button"
               className="danger-button"
               onClick={editor.remove}
               disabled={editor.busy || editor.uploading}
-            >
-              Delete project
-            </button>
+            >{t("deleteProject")}</button>
           )}
           <button
             type="submit"
@@ -307,10 +282,10 @@ export function ProjectEditor({
             disabled={editor.busy || editor.uploading}
           >
             {editor.busy
-              ? "Saving…"
+              ? t("saving")
               : editor.draft.published
-                ? "Save & publish"
-                : "Save draft"}
+                ? t("savePublish")
+                : t("saveDraft")}
           </button>
         </div>
       </form>

@@ -1,27 +1,30 @@
 "use client";
+import { categoryMessage } from "@/lib/localized-content";
+import { useTranslations } from "next-intl";
 import { sitePath } from "@/lib/site-path";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { Project } from "@/lib/types";
 import { useGallery } from "./use-gallery";
 export function WorkGrid({ projects }: { projects: Project[] }) {
+  const t = useTranslations();
   const gallery = useGallery(projects);
   return (
     <section id="work" className="work-section" aria-labelledby="work-heading">
       <div className="work-heading">
-        <h2 id="work-heading">Selected work</h2>
+        <h2 id="work-heading">{t("selectedWork")}</h2>
         <span className="work-caption">
-          {projects.length} projects. Different ways of seeing.
+          {t("projectCount", {count: projects.length})}
         </span>
       </div>
       <div className="gallery-toolbar">
-        <div className="filters" aria-label="Filter projects">
+        <div className="filters" aria-label={t("filterProjects")}>
           {gallery.filters.map((filter) => (
             <button
               key={filter}
               aria-pressed={gallery.category === filter}
               onClick={() => gallery.selectCategory(filter)}
             >
-              {filter}
+              {t(categoryMessage(filter))}
             </button>
           ))}
         </div>
@@ -29,7 +32,7 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
           className="density-button"
           onClick={gallery.toggleDensity}
           aria-label={
-            gallery.compact ? "Show larger artwork" : "Show compact grid"
+            gallery.compact ? t("largerArtwork") : t("compactGrid")
           }
           aria-pressed={gallery.compact}
         >
@@ -45,7 +48,7 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
         </button>
       </div>
       <p className="sr-only" aria-live="polite">
-        {gallery.visible.length} projects shown
+        {t("projectsShown", {count: gallery.visible.length})}
       </p>
       <div className={`project-grid ${gallery.compact ? "compact" : ""}`}>
         {gallery.visible.map((project, index) => (
@@ -72,15 +75,13 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
                   decoding="async"
                 />
               )}
-              <span className="project-open" aria-hidden="true">
-                View project ↗
-              </span>
-              {project.demo && <span className="demo-label">Demo project</span>}
+              <span className="project-open" aria-hidden="true">{t("viewProject")}</span>
+              {project.demo && <span className="demo-label">{t("demoProject")}</span>}
             </div>
             <div className="project-caption">
               <div>
                 <h3>{project.title}</h3>
-                <p>{project.category}</p>
+                <p>{t(categoryMessage(project.category))}</p>
               </div>
               <span className="project-year">{project.year}</span>
             </div>
@@ -89,8 +90,8 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
       </div>
       {!projects.length && (
         <div className="empty-work">
-          <h3>New work is on its way.</h3>
-          <p>A fresh collection is being put together. Come back soon.</p>
+          <h3>{t("emptyWork")}</h3>
+          <p>{t("emptyWorkDescription")}</p>
         </div>
       )}
     </section>

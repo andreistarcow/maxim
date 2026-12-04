@@ -1,22 +1,19 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import type { Profile } from "@/lib/types";
 export function Footer({ profile }: { profile: Profile }) {
+  const t = useTranslations();
   return (
     <footer id="contact" className="contact-section">
       <div className="contact-top">
-        <h2 data-reveal>
-          Let’s make
-          <br />
-          something.
-        </h2>
+        <h2 data-reveal>{t("contactHeading")}<br />{t("contactHeadingEnd")}</h2>
         <div className="contact-copy" data-reveal>
-          <p>Good work starts with a conversation.</p>
+          <p>{t("contactIntro")}</p>
           {profile.email ? (
-            <a className="contact-link" href={`mailto:${profile.email}`}>
-              Let’s make it happen <span aria-hidden="true">↗</span>
+            <a className="contact-link" href={`mailto:${profile.email}`}>{t("contactAction")}<span aria-hidden="true">↗</span>
             </a>
           ) : (
-            <p className="contact-pending">Contact details coming soon.</p>
+            <p className="contact-pending">{t("contactPending")}</p>
           )}
           {profile.availability && (
             <p className="availability">{profile.availability}</p>
@@ -38,8 +35,8 @@ export function Footer({ profile }: { profile: Profile }) {
               Dribbble ↗
             </a>
           )}
-          <Link href="/admin">Studio login</Link>
-          <a href="#top">Back to top ↑</a>
+          <Link href="/admin">{t("studioLogin")}</Link>
+          <a href="#top">{t("backToTop")}</a>
         </div>
       </div>
     </footer>

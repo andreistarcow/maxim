@@ -253,7 +253,7 @@ export class ApiController {
       for (const project of this.store.list(true)) {
         if (project.images.some((image) => image.id === id)) {
           project.images = project.images.map((image) =>
-            image.id === id ? { ...updated, alt: image.alt } : image,
+            image.id === id ? { ...updated, alt: image.alt, altRu: image.altRu } : image,
           );
           this.store.db
             .prepare("UPDATE projects SET data = ? WHERE id = ?")
@@ -288,7 +288,7 @@ export class ApiController {
       for (const project of this.store.list(true)) {
         if (project.images.some((image) => image.id === id)) {
           project.images = project.images.map((image) =>
-            image.id === id ? { ...updated, alt: image.alt } : image,
+            image.id === id ? { ...updated, alt: image.alt, altRu: image.altRu } : image,
           );
           this.store.db
             .prepare("UPDATE projects SET data = ? WHERE id = ?")

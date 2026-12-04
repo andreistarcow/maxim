@@ -1,6 +1,8 @@
 "use client";
+import { useTranslations } from "next-intl";
+import { useAdminError } from "./use-admin-error";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { api, messageOf } from "@/lib/api";
+import { api } from "@/lib/api";
 import { categories, type Media, type Project } from "@/lib/types";
 export type Draft = Omit<Project, "id" | "createdAt" | "updatedAt">;
 const emptyDraft = (): Draft => ({
@@ -29,6 +31,8 @@ export function useProjectEditor(
   onRemoved: (id: string) => void,
   onClose: () => void,
 ) {
+  const t = useTranslations();
+  const messageOf = useAdminError();
   const [draft, setDraft] = useState<Draft>(project || emptyDraft);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -42,6 +46,12 @@ export function useProjectEditor(
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+  const changeRussian = (field: keyof NonNullable<Draft["ru"]>) =>
+    (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const value = event.currentTarget.value;
+      setDirty(true);
+      setDraft((previous) => ({...previous, ru: {...previous.ru, [field]: value}}));
+    };
   const change =
     (name: keyof Draft) =>
     (
@@ -70,7 +80,7 @@ export function useProjectEditor(
   };
   const uploadOne = async (file: File) => {
     if (file.size > 20 * 1024 * 1024)
-      throw new Error(`${file.name}: maximum size is 20 MB.`);
+      throw new Error(t("fileTooLarge", {name: file.name}));
     const form = new FormData();
     form.append("file", file);
     return api<Media>("admin/upload", { method: "POST", body: form });
@@ -80,7 +90,7 @@ export function useProjectEditor(
     event.target.value = "";
     if (!files.length) return;
     if (draft.images.length + files.length > 30) {
-      setError("A project can contain up to 30 images.");
+      setError(t("imageLimit"));
       return;
     }
     setUploading(true);
@@ -124,19 +134,19 @@ export function useProjectEditor(
     setDraft((previous) => ({
       ...previous,
       images: previous.images.map((item) =>
-        item.id === image.id ? { ...image, alt: item.alt } : item,
+        item.id === image.id ? { ...image, alt: item.alt, altRu: item.altRu } : item,
       ),
     }));
     setCropImage(null);
     setDirty(true);
   };
-  const imageAlt = (id: string) => (event: ChangeEvent<HTMLInputElement>) => {
+  const imageAlt = (id: string, field: "alt" | "altRu" = "alt") => (event: ChangeEvent<HTMLInputElement>) => {
     const alt = event.target.value;
     setDirty(true);
     setDraft((previous) => ({
       ...previous,
       images: previous.images.map((image) =>
-        image.id === id ? { ...image, alt } : image,
+        image.id === id ? { ...image, [field]: alt } : image,
       ),
     }));
   };
@@ -179,7 +189,7 @@ export function useProjectEditor(
     if (
       !project ||
       !window.confirm(
-        `Permanently delete “${project.title}”? This cannot be undone.`,
+        t("confirmDelete", {title: project.title}),
       )
     )
       return;
@@ -199,7 +209,7 @@ export function useProjectEditor(
     if (
       !dirty ||
       window.confirm(
-        "Discard unsaved project changes? Saved thumbnail changes will remain.",
+        t("confirmDiscard"),
       )
     )
       onClose();
@@ -210,6 +220,7 @@ export function useProjectEditor(
     uploading,
     error,
     change,
+    changeRussian,
     setPublished,
     setDemo,
     upload,

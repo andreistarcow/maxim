@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import type { Profile } from "@/lib/types";
 import { useProfileEditor } from "./use-profile-editor";
 export function ProfileEditor({
@@ -8,16 +9,17 @@ export function ProfileEditor({
   profile: Profile;
   onSaved: (profile: Profile) => void;
 }) {
+  const t = useTranslations();
   const editor = useProfileEditor(profile, onSaved);
   return (
     <form className="profile-editor" onSubmit={editor.save}>
       <div className="editor-heading">
         <div>
-          <h1>Your profile</h1>
-          <p>The person behind the work.</p>
+          <h1>{t("yourProfile")}</h1>
+          <p>{t("profileIntro")}</p>
         </div>
         <button className="primary-button" disabled={editor.busy}>
-          {editor.busy ? "Saving…" : "Save profile"}
+          {editor.busy ? t("saving") : t("saveProfile")}
         </button>
       </div>
       {editor.error && (
@@ -26,30 +28,22 @@ export function ProfileEditor({
         </p>
       )}
       <div className="profile-fields">
-        <label>
-          Name
-          <input
+        <label>{t("name")}<input
             required
             maxLength={80}
             value={editor.draft.name}
             onChange={editor.change("name")}
           />
         </label>
-        <label>
-          Homepage headline
-          <input
+        <label>{t("headline")}<input
             required
             maxLength={100}
             value={editor.draft.headline}
             onChange={editor.change("headline")}
           />
-          <span className="input-hint">
-            A short statement works best. Aim for 3–5 words.
-          </span>
+          <span className="input-hint">{t("headlineHint")}</span>
         </label>
-        <label>
-          Introduction
-          <textarea
+        <label>{t("introduction")}<textarea
             required
             rows={3}
             maxLength={240}
@@ -57,40 +51,39 @@ export function ProfileEditor({
             onChange={editor.change("intro")}
           />
         </label>
-        <label>
-          About you
-          <textarea
+        <label>{t("aboutYou")}<textarea
             rows={6}
             maxLength={2000}
             value={editor.draft.about}
             onChange={editor.change("about")}
           />
         </label>
-        <label>
-          Contact email
-          <input
+        <details className="translation-editor">
+<summary>{t("russianContent")}</summary>
+<p className="input-hint">{t("russianHint")}</p>
+<label>{t("name")}<input lang="ru" maxLength={80} value={editor.draft.ru?.name ?? ""} onChange={editor.changeRussian("name")} /></label>
+<label>{t("headline")}<input lang="ru" maxLength={100} value={editor.draft.ru?.headline ?? ""} onChange={editor.changeRussian("headline")} /></label>
+<label>{t("introduction")}<textarea lang="ru" maxLength={240} value={editor.draft.ru?.intro ?? ""} onChange={editor.changeRussian("intro")} /></label>
+<label>{t("aboutYou")}<textarea lang="ru" maxLength={2000} value={editor.draft.ru?.about ?? ""} onChange={editor.changeRussian("about")} /></label>
+<label>{t("availability")}<input lang="ru" maxLength={100} value={editor.draft.ru?.availability ?? ""} onChange={editor.changeRussian("availability")} /></label>
+</details>
+<label>{t("email")}<input
             type="email"
             value={editor.draft.email}
             onChange={editor.change("email")}
-            placeholder="Your real contact email"
+            placeholder={t("emailPlaceholder")}
           />
-          <span className="input-hint">
-            Shown publicly as the contact link.
-          </span>
+          <span className="input-hint">{t("emailHint")}</span>
         </label>
-        <label>
-          Availability
-          <input
+        <label>{t("availability")}<input
             maxLength={100}
             value={editor.draft.availability}
             onChange={editor.change("availability")}
-            placeholder="Open to full-time roles and collaborations"
+            placeholder={t("availabilityPlaceholder")}
           />
         </label>
         <div className="form-pair">
-          <label>
-            Behance URL
-            <input
+          <label>{t("behanceUrl")}<input
               type="url"
               pattern="https://.*"
               value={editor.draft.behance}
@@ -98,9 +91,7 @@ export function ProfileEditor({
               placeholder="https://behance.net/…"
             />
           </label>
-          <label>
-            Dribbble URL
-            <input
+          <label>{t("dribbbleUrl")}<input
               type="url"
               pattern="https://.*"
               value={editor.draft.dribbble}

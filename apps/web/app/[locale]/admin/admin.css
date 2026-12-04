@@ -667,3 +667,9 @@ textarea::placeholder {
     font-size: 36px;
   }
 }
+
+.translation-editor { min-width: 0; background: var(--surface); padding: 16px; }
+.translation-editor summary { cursor: pointer; font-weight: 600; }
+.translation-editor label, .translation-editor .input-hint { margin-top: 12px; }
+.image-item-controls > label + label { margin-top: 12px; }
+.admin-header > div { flex-wrap: wrap; }

@@ -397,6 +397,16 @@ test("portfolio upload, publishing, privacy and session lifecycle", async (t) =>
     const published = await (
       await request("projects/portrait-test", "GET", undefined, false)
     ).json();
+    const translated = await request(`admin/projects/${project.id}`, "PUT", {
+      ...input,
+      published: true,
+      ru: { title: "Тестовый проект", summary: "Краткое описание" },
+      images: input.images.map(image => ({...image, altRu: "Описание оригинала"})),
+    });
+    assert.equal(translated.status, 200);
+    const localized = await (await request("projects/portrait-test", "GET", undefined, false)).json();
+    assert.equal(localized.ru.title, "Тестовый проект");
+    assert.equal(localized.images[0].altRu, "Описание оригинала");
     assert.equal(published.images[0].thumbnailMode, "custom");
     assert.equal(
       (await request(image.url.replace("/api/", ""), "GET", undefined, false))

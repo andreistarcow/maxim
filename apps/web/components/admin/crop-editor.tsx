@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { sitePath } from "@/lib/site-path";
 import type { Media } from "@/lib/types";
 import { useCropEditor } from "./use-crop-editor";
@@ -11,6 +12,7 @@ export function CropEditor({
   onSave: (image: Media) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations();
   const crop = useCropEditor(image, onSave, onClose);
   return (
     <dialog
@@ -20,30 +22,23 @@ export function CropEditor({
       aria-labelledby="crop-title"
     >
       <div className="editor-heading">
-        <h2 id="crop-title">Adjust thumbnail</h2>
+        <h2 id="crop-title">{t("adjustThumbnail")}</h2>
         <button
           type="button"
           className="quiet-button"
           onClick={crop.close}
           disabled={crop.busy}
-        >
-          Close ×
-        </button>
+        >{t("close")}</button>
       </div>
-      <p>
-        The 4:3 thumbnail changes. Your full image stays intact. Saving applies
-        immediately.
-      </p>
+      <p>{t("cropHelp")}</p>
       <div className="crop-preview">
         <img
           src={sitePath(image.url)}
-          alt="Thumbnail crop preview"
+          alt={t("cropPreview")}
           style={{ objectPosition: `${crop.x * 100}% ${crop.y * 100}%` }}
         />
       </div>
-      <label className="range-label">
-        Horizontal position
-        <input
+      <label className="range-label">{t("horizontalPosition")}<input
           type="range"
           min="0"
           max="1"
@@ -52,9 +47,7 @@ export function CropEditor({
           onChange={crop.changeX}
         />
       </label>
-      <label className="range-label">
-        Vertical position
-        <input
+      <label className="range-label">{t("verticalPosition")}<input
           type="range"
           min="0"
           max="1"
@@ -74,16 +67,14 @@ export function CropEditor({
           className="quiet-button"
           onClick={crop.auto}
           disabled={crop.busy}
-        >
-          Use automatic crop
-        </button>
+        >{t("automaticCrop")}</button>
         <button
           type="button"
           className="primary-button"
           onClick={crop.save}
           disabled={crop.busy}
         >
-          {crop.busy ? "Saving…" : "Save crop"}
+          {crop.busy ? t("saving") : t("saveCrop")}
         </button>
       </div>
     </dialog>

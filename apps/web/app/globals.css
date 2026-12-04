@@ -229,6 +229,33 @@ h2 {
   font-size: 15px;
   color: var(--muted);
 }
+.work-navigation {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.section-jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  position: relative;
+  font-size: var(--small);
+  white-space: nowrap;
+}
+.section-jump:hover {
+  color: var(--accent);
+}
+.section-jump:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.section-jump select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
 .gallery-toolbar {
   display: flex;
   justify-content: space-between;
@@ -360,6 +387,71 @@ h2 {
 }
 .project-year {
   margin-top: 0;
+}
+.work-sections {
+  margin-block-start: clamp(72px, 8vw, 128px);
+  border-bottom: 1px solid #c9cac4;
+}
+.work-collection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: var(--gutter);
+  border-top: 1px solid #c9cac4;
+  padding-block: clamp(24px, 3vw, 48px);
+}
+.collection-heading h2 {
+  font-size: clamp(28px, 3vw, 48px);
+  overflow-wrap: anywhere;
+}
+.collection-heading h2:focus-visible {
+  outline: none;
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.18em;
+}
+.collection-heading p {
+  margin-top: 10px;
+  font-size: var(--small);
+  color: var(--muted);
+}
+.collection-heading:only-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  grid-column: 1 / -1;
+}
+.collection-heading:only-child p {
+  margin: 0;
+  flex: none;
+}
+.collection-grid {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 32px 20px;
+}
+.collection-grid .project-card {
+  animation: none;
+}
+.collection-grid .project-caption h3 {
+  font-size: clamp(20px, 1.6vw, 26px);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .work-collection {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .collection-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .collection-heading p {
+    margin: 0;
+    flex: none;
+  }
 }
 .about-section {
   display: grid;

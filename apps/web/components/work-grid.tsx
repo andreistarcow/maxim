@@ -1,20 +1,30 @@
 "use client";
 import { categoryMessage } from "@/lib/localized-content";
 import { useTranslations } from "next-intl";
-import { sitePath } from "@/lib/site-path";
-import { Link } from "@/i18n/navigation";
+import { ProjectCard } from "./project-card";
 import type { Project } from "@/lib/types";
 import { useGallery } from "./use-gallery";
-export function WorkGrid({ projects }: { projects: Project[] }) {
+export function WorkGrid({ projects, sections }: { projects: Project[]; sections: { id: string; title: string }[] }) {
   const t = useTranslations();
   const gallery = useGallery(projects);
   return (
     <section id="work" className="work-section" aria-labelledby="work-heading">
       <div className="work-heading">
         <h2 id="work-heading">{t("selectedWork")}</h2>
-        <span className="work-caption">
-          {t("projectCount", {count: projects.length})}
-        </span>
+        <div className="work-navigation">
+          <span className="work-caption">{t("projectCount", {count: projects.length})}</span>
+          {sections.length > 0 && (
+            <label className="section-jump">
+              <span>{t("jumpToSection")} <span aria-hidden="true">↓</span></span>
+              <select aria-label={t("jumpToSection")} value="" onChange={gallery.jumpToSection}>
+                <option value="" disabled>{t("jumpToSection")}</option>
+                {sections.map(section => (
+                  <option key={section.id} value={section.id}>{section.title}</option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
       </div>
       <div className="gallery-toolbar">
         <div className="filters" aria-label={t("filterProjects")}>
@@ -52,40 +62,12 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
       </p>
       <div className={`project-grid ${gallery.compact ? "compact" : ""}`}>
         {gallery.visible.map((project, index) => (
-          <Link
-            className="project-card"
+          <ProjectCard
             key={project.id}
-            href={`/work/${project.slug}`}
-            style={
-              {
-                "--delay": `${Math.min(index, 5) * 70}ms`,
-              } as React.CSSProperties
-            }
-          >
-            <div
-              className={`project-image ${project.images[0]?.thumbnailMode === "custom" ? "custom-thumbnail" : ""}`}
-            >
-              {project.images[0] && (
-                <img
-                  src={sitePath(project.images[0].thumb)}
-                  alt={project.images[0].alt}
-                  width={project.images[0].width}
-                  height={project.images[0].height}
-                  loading={index < 2 ? "eager" : "lazy"}
-                  decoding="async"
-                />
-              )}
-              <span className="project-open" aria-hidden="true">{t("viewProject")}</span>
-              {project.demo && <span className="demo-label">{t("demoProject")}</span>}
-            </div>
-            <div className="project-caption">
-              <div>
-                <h3>{project.title}</h3>
-                <p>{t(categoryMessage(project.category))}</p>
-              </div>
-              <span className="project-year">{project.year}</span>
-            </div>
-          </Link>
+            project={project}
+            eager={index < 2}
+            delay={Math.min(index, 5) * 70}
+          />
         ))}
       </div>
       {!projects.length && (

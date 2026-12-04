@@ -37,7 +37,13 @@ export type Profile = {
   behance: string;
   dribbble: string;
 };
-export type Portfolio = { projects: Project[]; profile: Profile };
+export type Section = {
+  id: string;
+  title: string;
+  titleRu: string;
+  projectIds: string[];
+};
+export type Portfolio = { projects: Project[]; profile: Profile; sections: Section[] };
 export const categories = [
   "3D & Art direction",
   "Brand identity",

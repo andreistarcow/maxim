@@ -1,4 +1,8 @@
-import type { Profile, Project } from "./types";
+import type { Profile, Project, Section } from "./types";
+
+export function localizedSectionTitle(section: Section, locale: string): string {
+  return locale === "ru" && section.titleRu ? section.titleRu : section.title;
+}
 
 export function localizedProfile(profile: Profile, locale: string): Profile {
   if (locale !== "ru" || !profile.ru) return profile;

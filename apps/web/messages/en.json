@@ -43,6 +43,8 @@
   "viewProject": "View project ↗",
   "demoProject": "Demo project",
   "fitWidth": "Fit width",
+  "collectionEmpty": "No projects yet",
+  "jumpToSection": "Jump to section",
   "emptyWork": "New work is on its way.",
   "emptyWorkDescription": "A fresh collection is being put together. Come back soon.",
   "allWorkBack": "← All work",

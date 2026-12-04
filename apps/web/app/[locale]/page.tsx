@@ -1,5 +1,5 @@
 import { getLocale } from "next-intl/server";
-import { localizedProfile, localizedProject } from "@/lib/localized-content";
+import { localizedProfile, localizedProject, localizedSectionTitle } from "@/lib/localized-content";
 import { pageAlternates } from "@/i18n/alternates";
 import { getTranslations } from "next-intl/server";
 import { getPortfolio } from "@/lib/server";
@@ -7,6 +7,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { SectionMotion } from "@/components/section-motion";
 import { WorkGrid } from "@/components/work-grid";
+import { WorkSections } from "@/components/work-sections";
 export function generateMetadata() { return {alternates: pageAlternates("/")}; }
 export const dynamic = "force-dynamic";
 export default async function Home() {
@@ -14,6 +15,7 @@ export default async function Home() {
   const [portfolio, locale] = await Promise.all([getPortfolio(), getLocale()]);
   const profile = localizedProfile(portfolio.profile, locale);
   const projects = portfolio.projects.map(project => localizedProject(project, locale));
+  const sectionLinks = portfolio.sections.map(section => ({ id: section.id, title: localizedSectionTitle(section, locale) }));
   return (
     <div id="top" className="page-shell">
       <Header name={profile.name} />
@@ -30,7 +32,8 @@ export default async function Home() {
             </a>
           </div>
         </section>
-        <WorkGrid projects={projects} />
+        <WorkGrid projects={projects} sections={sectionLinks} />
+        <WorkSections sections={portfolio.sections} projects={projects} />
         <section id="about" className="about-section">
           <h2 data-reveal>{t("aboutHeading")}<br />{t("aboutHeadingEnd")}</h2>
           <div>

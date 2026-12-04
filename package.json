@@ -1,0 +1,23 @@
+{
+  "name": "maxim-presnov-portfolio",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev -w @maxim/api\" \"npm run dev -w @maxim/web\"",
+    "build": "npm run build -w @maxim/api && npm run build -w @maxim/web",
+    "start": "node scripts/start.mjs",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "tsx --test apps/api/src/*.test.ts",
+    "setup": "node scripts/setup.mjs",
+    "demo": "node scripts/artwork.mjs && tsx --tsconfig apps/api/tsconfig.json apps/api/src/seed.ts",
+    "reset-admin": "tsx --tsconfig apps/api/tsconfig.json apps/api/src/reset-admin.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.6",
+    "@types/node": "^22.19.0"
+  }
+}

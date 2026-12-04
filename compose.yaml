@@ -1,0 +1,15 @@
+services:
+  portfolio:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /app/data
+      API_URL: http://127.0.0.1:4000
+    volumes:
+      - portfolio-data:/app/data
+    restart: unless-stopped
+volumes:
+  portfolio-data:

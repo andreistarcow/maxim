@@ -1,0 +1,78 @@
+import { z } from "zod";
+export const categories = [
+  "3D & Art direction",
+  "Brand identity",
+  "Pixel art",
+  "Editorial",
+  "Digital design",
+] as const;
+export const projectSchema = z
+  .object({
+    title: z.string().trim().min(1).max(100),
+    slug: z
+      .string()
+      .trim()
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+      .max(120),
+    category: z.enum(categories),
+    year: z.string().regex(/^(19|20)[0-9]{2}$/),
+    summary: z.string().trim().max(240),
+    description: z.string().trim().max(12000),
+    role: z.string().trim().max(160),
+    tools: z.string().trim().max(240),
+    published: z.boolean(),
+    demo: z.boolean().default(false),
+    images: z
+      .array(
+        z.object({
+          id: z.string().min(1).max(100),
+          alt: z.string().trim().min(1).max(300),
+        }),
+      )
+      .max(30),
+  })
+  .superRefine((project, context) => {
+    if (
+      project.published &&
+      (!project.images.length || !project.summary || !project.description)
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Published projects need an image, summary, and description.",
+      });
+    }
+  });
+export const profileSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  headline: z.string().trim().min(1).max(100),
+  intro: z.string().trim().min(1).max(240),
+  about: z.string().trim().max(2000),
+  email: z.union([z.literal(""), z.email()]),
+  availability: z.string().trim().max(100),
+  behance: z.union([
+    z.literal(""),
+    z.url().refine((value) => value.startsWith("https://")),
+  ]),
+  dribbble: z.union([
+    z.literal(""),
+    z.url().refine((value) => value.startsWith("https://")),
+  ]),
+});
+export type ProjectInput = z.infer<typeof projectSchema>;
+export type Profile = z.infer<typeof profileSchema>;
+export type Media = {
+  id: string;
+  url: string;
+  thumb: string;
+  width: number;
+  height: number;
+  alt: string;
+  thumbnailMode?: "auto" | "manual" | "custom";
+  crop?: { x: number; y: number } | null;
+};
+export type Project = Omit<ProjectInput, "images"> & {
+  id: string;
+  images: Media[];
+  createdAt: string;
+  updatedAt: string;
+};

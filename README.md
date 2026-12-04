@@ -15,7 +15,7 @@ npm run dev
 
 Open http://localhost:3000 and http://localhost:3000/admin.
 
-`npm run setup` creates a protected, ignored `.env` with username `maxim` and a randomly generated password. Read that file locally to sign in. No shared or hardcoded password is included. The API hashes the password with scrypt on first startup. `npm run demo` is optional and creates six clearly labeled sample projects; none represents Maxim’s actual professional work.
+`npm run setup` creates a protected, ignored `.env` with username `maxim` and a randomly generated password. Read that file locally to sign in. No shared or hardcoded password is included. The API hashes the password with scrypt on first startup. `npm run demo` is optional and creates nine clearly labeled sample projects; none represents Maxim’s actual professional work.
 
 ## Images and thumbnails
 

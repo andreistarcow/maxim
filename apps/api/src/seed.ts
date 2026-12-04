@@ -1,6 +1,12 @@
 import { Store } from "./store";
 const store = new Store();
+const generated = [
+  ["cobalt-fold", "Cobalt fold", "3D & Art direction", "Folded blue metal and a sharp shaft of sunlight turn a single object into a study of planes and shadow.", "Form and lighting study"],
+  ["glasshouse-after-dark", "Glasshouse after dark", "Pixel art", "A glowing greenhouse set against an indigo landscape, built around a restrained dusk palette.", "Pixel art and environment study"],
+  ["orange-interval", "Orange interval", "Editorial", "A series of orange and black prints carries the same curved forms across posters and an accordion zine.", "Print and layout study"],
+] as const;
 const samples = [
+  ...generated,
   [
     "form-study",
     "Form study",
@@ -55,8 +61,8 @@ for (const [
       id,
       url: `/demo/${slug}.webp`,
       thumb: `/demo/${slug}-thumb.webp`,
-      width: 1600,
-      height: 1200,
+      width: generated.some(([sample]) => sample === slug) ? 1448 : 1600,
+      height: generated.some(([sample]) => sample === slug) ? 1086 : 1200,
       alt: `${title} — concept artwork`,
     });
   const project = store.save({
@@ -72,7 +78,7 @@ for (const [
     demo: true,
     images: [{ id, alt: `${title} — concept artwork` }],
   });
-  project.createdAt = new Date(Date.UTC(2026, 10, 30 - index)).toISOString();
+  project.createdAt = new Date(Date.UTC(2026, 11, 4 - index)).toISOString();
   store.db
     .prepare("UPDATE projects SET data = ? WHERE id = ?")
     .run(JSON.stringify(project), project.id);

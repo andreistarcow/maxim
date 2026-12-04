@@ -1,5 +1,6 @@
 "use client";
 import { LanguageSwitch } from "../language-switch";
+import { BrandLogo } from "../brand-logo";
 import { categoryMessage } from "@/lib/localized-content";
 import { useTranslations } from "next-intl";
 import { sitePath } from "@/lib/site-path";
@@ -18,7 +19,9 @@ export function AdminScreen() {
     return (
       <main id="main" className="login-page">
         <Link href="/" className="login-brand">
-          <span className="monogram">mp</span>{t("designerName")}</Link>
+          <BrandLogo />
+          {t("designerName")}
+        </Link>
         <LanguageSwitch />
       <form className="login-form" onSubmit={admin.login}>
           <h1>{t("loginTitle")}</h1>
@@ -49,7 +52,7 @@ export function AdminScreen() {
     <div className="admin-shell" data-ui>
       <header className="admin-header">
         <Link className="wordmark" href="/">
-          <span className="monogram">mp</span>
+          <BrandLogo />
           <span>
             {admin.data.profile.name}
             <span className="header-role">{t("studio")}</span>

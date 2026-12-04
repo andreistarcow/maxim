@@ -1,4 +1,5 @@
 "use client";
+import { sitePath } from "@/lib/site-path";
 import Link from "next/link";
 import type { Project } from "@/lib/types";
 import { useGallery } from "./use-gallery";
@@ -63,7 +64,7 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
             >
               {project.images[0] && (
                 <img
-                  src={project.images[0].thumb}
+                  src={sitePath(project.images[0].thumb)}
                   alt={project.images[0].alt}
                   width={project.images[0].width}
                   height={project.images[0].height}

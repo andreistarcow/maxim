@@ -1,4 +1,5 @@
 "use client";
+import { sitePath } from "@/lib/site-path";
 import type { Media } from "@/lib/types";
 import { useCropEditor } from "./use-crop-editor";
 export function CropEditor({
@@ -35,7 +36,7 @@ export function CropEditor({
       </p>
       <div className="crop-preview">
         <img
-          src={image.url}
+          src={sitePath(image.url)}
           alt="Thumbnail crop preview"
           style={{ objectPosition: `${crop.x * 100}% ${crop.y * 100}%` }}
         />

@@ -59,7 +59,9 @@ Optional single-container deployment:
 docker compose up --build -d
 ```
 
-The named `portfolio-data` volume persists the SQLite database and uploads. The container starts with no demo records. Docker packaging is provided; it must be built and checked on the target host. This project has not been published to a public domain.
+The named `portfolio-data` volume persists the SQLite database and uploads. The container starts with no demo records. The live preview runs on the VPS at [`/maxim`](https://vps-66990e80.vps.ovh.net/maxim).
+
+Build with `docker build --build-arg NEXT_PUBLIC_BASE_PATH=/maxim .` for the VPS route. Configure `APP_ORIGIN` with the HTTPS origin without `/maxim` and forward `/maxim` to Next.js without stripping the prefix.
 
 For a different host arrangement, set `API_URL` for Next.js and `API_HOST`/`API_PORT` for NestJS, then rebuild. A single persistent Node host is the intended deployment; ephemeral/serverless filesystems are unsuitable for this SQLite/local-upload configuration. Back up `data/` (or the Docker volume) while the app is stopped to obtain a consistent database-plus-files snapshot. Never commit `.env` or `data/`.
 

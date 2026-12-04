@@ -1,4 +1,5 @@
 "use client";
+import { sitePath } from "@/lib/site-path";
 import type { Media } from "@/lib/types";
 import { useLightbox } from "./use-lightbox";
 export function ProjectGallery({
@@ -21,7 +22,7 @@ export function ProjectGallery({
               aria-label={`Enlarge ${image.alt}`}
             >
               <img
-                src={image.url}
+                src={sitePath(image.url)}
                 alt={image.alt}
                 width={image.width}
                 height={image.height}
@@ -56,7 +57,7 @@ export function ProjectGallery({
               {viewer.zoomed ? "Fit to screen" : "Zoom in"}
             </button>
             {current && (
-              <a href={current.url} target="_blank" rel="noreferrer">
+              <a href={sitePath(current.url)} target="_blank" rel="noreferrer">
                 Open original ↗
               </a>
             )}
@@ -71,7 +72,7 @@ export function ProjectGallery({
         </div>
         {viewer.opened && current && (
           <div className={`lightbox-stage ${viewer.zoomed ? "zoomed" : ""}`}>
-            <img src={current.url} alt={current.alt} />
+            <img src={sitePath(current.url)} alt={current.alt} />
           </div>
         )}
         <div className="lightbox-bottom">

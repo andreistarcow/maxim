@@ -1,3 +1,4 @@
+import { sitePath } from "@/lib/site-path";
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -7,7 +8,7 @@ export class ApiError extends Error {
   }
 }
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api/${path}`, {
+  const response = await fetch(sitePath(`/api/${path}`), {
     ...init,
     credentials: "same-origin",
     headers: {

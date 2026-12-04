@@ -1,4 +1,5 @@
 "use client";
+import { sitePath } from "@/lib/site-path";
 import type { Project } from "@/lib/types";
 import { categories } from "@/lib/types";
 import { useProjectEditor } from "./use-project-editor";
@@ -194,7 +195,7 @@ export function ProjectEditor({
                 <div key={image.id} className="image-item">
                   <div className="image-item-preview">
                     <img
-                      src={image.thumb}
+                      src={sitePath(image.thumb)}
                       alt={image.alt}
                       style={{
                         objectFit:
@@ -234,7 +235,7 @@ export function ProjectEditor({
                           disabled={editor.uploading}
                         />
                       </label>
-                      <a href={image.url} target="_blank" rel="noreferrer">
+                      <a href={sitePath(image.url)} target="_blank" rel="noreferrer">
                         Full image ↗
                       </a>
                     </div>

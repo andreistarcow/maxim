@@ -5,10 +5,12 @@ import { resolve } from "node:path";
 const envPath = resolve(process.cwd(), "../../.env");
 if (existsSync(envPath)) loadEnvFile(envPath);
 const config: NextConfig = {
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH || "",
   async rewrites() {
     return [
       {
-        source: "/api/:path*",
+        source: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/api/:path*`,
+        basePath: false,
         destination: `${process.env.API_URL || "http://127.0.0.1:4000"}/api/:path*`,
       },
     ];

@@ -1,3 +1,4 @@
+import { sitePath } from "@/lib/site-path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,7 +20,7 @@ export async function generateMetadata({
     openGraph: {
       title: project.title,
       description: project.summary,
-      images: project.images[0] ? [project.images[0].url] : [],
+      images: project.images[0] ? [sitePath(project.images[0].url)] : [],
     },
   };
 }

@@ -1,4 +1,5 @@
 "use client";
+import { sitePath } from "@/lib/site-path";
 import Link from "next/link";
 import { useAdmin } from "./use-admin";
 import { ProjectEditor } from "./project-editor";
@@ -136,7 +137,7 @@ export function AdminScreen() {
                   onClick={() => admin.edit(project)}
                 >
                   {project.images[0] ? (
-                    <img src={project.images[0].thumb} alt="" />
+                    <img src={sitePath(project.images[0].thumb)} alt="" />
                   ) : (
                     <span className="no-cover">No cover</span>
                   )}

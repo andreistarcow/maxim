@@ -93,7 +93,7 @@ export class ApiController {
       httpOnly: true,
       secure: secureCookie,
       sameSite: "strict",
-      path: "/api",
+      path: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/api`,
       maxAge: 8 * 60 * 60 * 1000,
     });
     return { ok: true };
@@ -103,7 +103,7 @@ export class ApiController {
   logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     if (req.cookies.maxim_session) this.store.logout(req.cookies.maxim_session);
     res.clearCookie("maxim_session", {
-      path: "/api",
+      path: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/api`,
       httpOnly: true,
       secure: secureCookie,
       sameSite: "strict",

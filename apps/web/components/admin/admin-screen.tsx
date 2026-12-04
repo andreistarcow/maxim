@@ -8,6 +8,8 @@ import { Link } from "@/i18n/navigation";
 import { useAdmin } from "./use-admin";
 import { ProjectEditor } from "./project-editor";
 import { ProfileEditor } from "./profile-editor";
+import { SectionList } from "./section-list";
+import { SectionEditor } from "./section-editor";
 export function AdminScreen() {
   const t = useTranslations();
   const admin = useAdmin();
@@ -59,7 +61,7 @@ export function AdminScreen() {
           </span>
         </Link>
         <div>
-          {!admin.editing && <LanguageSwitch />}
+          {!admin.editing && !admin.editingSection && <LanguageSwitch />}
           <Link href="/" target="_blank">{t("viewPortfolio")}</Link>
           <button
             className="quiet-button"
@@ -69,16 +71,20 @@ export function AdminScreen() {
         </div>
       </header>
       <main id="main" className="admin-main">
-        {!admin.editing && (
+        {!admin.editing && !admin.editingSection && (
           <nav className="admin-tabs" aria-label={t("studioSections")}>
             <button
               aria-current={admin.view === "work" ? "page" : undefined}
-              onClick={admin.selectWork}
+              onClick={() => admin.selectView("work")}
             >{t("yourWork")}<span>{admin.data.projects.length}</span>
             </button>
             <button
+              aria-current={admin.view === "sections" ? "page" : undefined}
+              onClick={() => admin.selectView("sections")}
+            >{t("sections")}</button>
+            <button
               aria-current={admin.view === "profile" ? "page" : undefined}
-              onClick={admin.selectProfile}
+              onClick={() => admin.selectView("profile")}
             >{t("profileContact")}</button>
           </nav>
         )}
@@ -99,6 +105,20 @@ export function AdminScreen() {
             onSaved={admin.saved}
             onRemoved={admin.removed}
             onClose={admin.closeEditor}
+          />
+        ) : admin.editingSection ? (
+          <SectionEditor
+            key={admin.editingSection === "new" ? "new" : admin.editingSection.id}
+            section={admin.editingSection === "new" ? null : admin.editingSection}
+            projects={admin.data.projects}
+            onChange={admin.sectionsChanged}
+            onClose={admin.closeSection}
+          />
+        ) : admin.view === "sections" ? (
+          <SectionList
+            sections={admin.data.sections}
+            onEdit={admin.editSection}
+            onChange={admin.sectionsChanged}
           />
         ) : admin.view === "profile" ? (
           <ProfileEditor

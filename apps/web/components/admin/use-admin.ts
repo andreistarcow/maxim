@@ -3,7 +3,8 @@ import { useTranslations } from "next-intl";
 import { useAdminError } from "./use-admin-error";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
-import type { Portfolio, Profile, Project } from "@/lib/types";
+import type { Portfolio, Profile, Project, Section } from "@/lib/types";
+type StudioView = "work" | "sections" | "profile";
 export function useAdmin() {
   const t = useTranslations();
   const messageOf = useAdminError();
@@ -11,8 +12,9 @@ export function useAdmin() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [view, setView] = useState<"work" | "profile">("work");
+  const [view, setView] = useState<StudioView>("work");
   const [editing, setEditing] = useState<Project | "new" | null>(null);
+  const [editingSection, setEditingSection] = useState<Section | "new" | null>(null);
   const [notice, setNotice] = useState("");
   const reload = useCallback(async () => {
     try {
@@ -55,6 +57,7 @@ export function useAdmin() {
       await api("auth/logout", { method: "POST" });
       setData(null);
       setEditing(null);
+      setEditingSection(null);
     } catch (error) {
       setError(messageOf(error));
     } finally {
@@ -86,6 +89,10 @@ export function useAdmin() {
         ? {
             ...previous,
             projects: previous.projects.filter((project) => project.id !== id),
+            sections: previous.sections.map((section) => ({
+              ...section,
+              projectIds: section.projectIds.filter((projectId) => projectId !== id),
+            })),
           }
         : previous,
     );
@@ -96,15 +103,17 @@ export function useAdmin() {
     setData((previous) => (previous ? { ...previous, profile } : previous));
     setNotice(t("profileSaved"));
   };
-  const selectWork = () => {
-    setView("work");
-    setEditing(null);
+  const selectView = (value: StudioView) => {
+    setView(value);
     setNotice("");
   };
-  const selectProfile = () => {
-    setView("profile");
-    setEditing(null);
+  const editSection = (section: Section | "new") => {
+    setEditingSection(section);
     setNotice("");
+  };
+  const sectionsChanged = (update: (sections: Section[]) => Section[], message: string) => {
+    setData((previous) => previous ? { ...previous, sections: update(previous.sections) } : previous);
+    setNotice(message);
   };
   return {
     data,
@@ -113,14 +122,17 @@ export function useAdmin() {
     busy,
     view,
     editing,
+    editingSection,
     notice,
     login,
     logout,
     saved,
     removed,
     profileSaved,
-    selectWork,
-    selectProfile,
+    selectView,
+    editSection,
+    closeSection: () => setEditingSection(null),
+    sectionsChanged,
     edit: setEditing,
     newProject: () => {
       setEditing("new");
